@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile | LawConnect</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">Law<span>Connect</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">Menu</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="user_dashboard.html">Dashboard</a>
+        <a href="search_lawyers.html">Search Lawyers</a>
+        <a href="ai_legal_assistant.html">AI Assistant</a>
+        <a href="my_bookings.html">My Bookings</a>
+        <a href="my_reviews.html">My Reviews</a>
+        <a href="legal_awareness.html">Legal Awareness</a>
+        <a href="my_profile.html">My Profile</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>My Profile</h1>
+      <p>Update your contact details and default district.</p>
+    </div>
+
+    <div class="card" style="max-width:600px;">
+      <form id="profileForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="pName" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="pEmail" required />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="pPhone" required />
+        </div>
+        <div class="form-group">
+          <label>Preferred District</label>
+          <select id="pDistrict">
+            <option value="Tiruchirappalli">Tiruchirappalli</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Coimbatore">Coimbatore</option>
+            <option value="Madurai">Madurai</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <textarea id="pAddress" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer">LawConnect Frontend &copy; 2026</footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    (async () => {
+      const p = await API.getProfile();
+      document.getElementById("pName").value = p.fullName;
+      document.getElementById("pEmail").value = p.email;
+      document.getElementById("pPhone").value = p.phone;
+      document.getElementById("pDistrict").value = p.district;
+      document.getElementById("pAddress").value = p.address;
+    })();
+
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await API.updateProfile({
+        fullName: document.getElementById("pName").value,
+        email: document.getElementById("pEmail").value,
+        phone: document.getElementById("pPhone").value,
+        district: document.getElementById("pDistrict").value,
+        address: document.getElementById("pAddress").value
+      });
+      showToast("Profile updated.");
+    });
+  </script>
+</body>
+</html>

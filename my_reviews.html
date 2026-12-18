@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Reviews | LawConnect</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">Law<span>Connect</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">Menu</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="user_dashboard.html">Dashboard</a>
+        <a href="search_lawyers.html">Search Lawyers</a>
+        <a href="ai_legal_assistant.html">AI Assistant</a>
+        <a href="my_bookings.html">My Bookings</a>
+        <a href="my_reviews.html">My Reviews</a>
+        <a href="legal_awareness.html">Legal Awareness</a>
+        <a href="my_profile.html">My Profile</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>My Reviews</h1>
+      <p>Rate and review advocates after your consultation.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="margin-bottom:14px;">Write a Review</h2>
+        <form id="reviewForm">
+          <div class="form-group">
+            <label>Lawyer</label>
+            <select id="revLawyer"></select>
+          </div>
+          <div class="form-group">
+            <label>Rating</label>
+            <select id="revRating">
+              <option value="5">5 - Excellent</option>
+              <option value="4">4 - Very Good</option>
+              <option value="3">3 - Good</option>
+              <option value="2">2 - Fair</option>
+              <option value="1">1 - Poor</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Feedback</label>
+            <textarea id="revComment" rows="3" required placeholder="Share your experience..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Submit Review</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:14px;">Submitted Reviews</h2>
+        <div id="reviewsList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">LawConnect Frontend &copy; 2026</footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    async function init() {
+      const lawyers = await API.getLawyers();
+      document.getElementById("revLawyer").innerHTML = lawyers
+        .map((l) => `<option value="${l.name}">${l.name} (${l.district})</option>`)
+        .join("");
+      renderReviews();
+    }
+
+    async function renderReviews() {
+      const reviews = await API.getReviews();
+      document.getElementById("reviewsList").innerHTML = reviews.map((r) => `
+        <div style="border:1px solid #e2e8f0;padding:12px;border-radius:10px;">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>${r.lawyerName}</strong>
+            <span style="color:#d97706;font-weight:700;">${"&#9733;".repeat(r.rating)}</span>
+          </div>
+          <p style="font-size:0.9rem;margin:6px 0;">${r.comment}</p>
+          <small style="color:#64748b;">${r.date}</small>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("reviewForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await API.addReview({
+        lawyerName: document.getElementById("revLawyer").value,
+        rating: Number(document.getElementById("revRating").value),
+        comment: document.getElementById("revComment").value
+      });
+      e.target.reset();
+      showToast("Review submitted.");
+      renderReviews();
+    });
+
+    init();
+  </script>
+</body>
+</html>

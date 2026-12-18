@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LawConnect | AI-Powered District-Wise Lawyer Discovery</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">Law<span>Connect</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">Menu</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="user_dashboard.html">Dashboard</a>
+        <a href="search_lawyers.html">Search Lawyers</a>
+        <a href="ai_legal_assistant.html">AI Assistant</a>
+        <a href="my_bookings.html">My Bookings</a>
+        <a href="my_reviews.html">My Reviews</a>
+        <a href="legal_awareness.html">Legal Awareness</a>
+        <a href="my_profile.html">My Profile</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge badge-amber">District-Wise Legal Discovery</span>
+        <h1>Find Trusted Advocates in Your <span>District</span></h1>
+        <p>Describe your legal issue, match with verified local counsel, and book video, phone, or chamber consultations.</p>
+        <div class="hero-actions">
+          <a href="search_lawyers.html" class="btn btn-light">Browse Lawyers</a>
+          <a href="ai_legal_assistant.html" class="btn btn-accent">Try AI Legal Match</a>
+          <a href="user_dashboard.html" class="btn btn-outline" style="color:#fff;border-color:#93c5fd;">Open Dashboard</a>
+        </div>
+      </div>
+      <div class="hero-panel">
+        <h3>Included Frontend Modules</h3>
+        <ul>
+          <li>User Dashboard &amp; booking overview</li>
+          <li>District &amp; specialization lawyer search</li>
+          <li>Advocate profile &amp; appointment booking</li>
+          <li>AI Legal Assistant issue matcher</li>
+          <li>Bookings, reviews, legal guides &amp; profile</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="page-header">
+      <h2>Featured Advocates</h2>
+      <p>Sample directory entries powered by <code>js/api.js</code>.</p>
+    </div>
+    <div class="grid-3" id="featuredLawyers"></div>
+  </main>
+
+  <footer class="footer">LawConnect Frontend &copy; 2026</footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    (async () => {
+      const list = (await API.getLawyers()).slice(0, 3);
+      document.getElementById("featuredLawyers").innerHTML = list.map((l) => `
+        <div class="card lawyer-card">
+          <div class="lawyer-head">
+            <img class="avatar" src="${l.image}" alt="${l.name}" onerror="this.onerror=null;this.src=avatarFallback('${l.name.replace(/'/g, "")}');" />
+            <div>
+              <h3>${l.name}</h3>
+              <span class="badge badge-amber">${l.specialization}</span>
+            </div>
+          </div>
+          <div class="meta-row">
+            <span>${l.district}</span>
+            <span>${l.experience} yrs</span>
+            <span>&#9733; ${l.rating}</span>
+            <span>&#8377;${l.fee}</span>
+          </div>
+          <div class="card-actions">
+            <a href="lawyer_profile.html?id=${l.id}" class="btn btn-primary" style="flex:1;text-align:center;">View &amp; Book</a>
+          </div>
+        </div>
+      `).join("");
+    })();
+  </script>
+</body>
+</html>
