@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Legal Assistant | LawConnect</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">Law<span>Connect</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">Menu</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="user_dashboard.html">Dashboard</a>
+        <a href="search_lawyers.html">Search Lawyers</a>
+        <a href="ai_legal_assistant.html">AI Assistant</a>
+        <a href="my_bookings.html">My Bookings</a>
+        <a href="my_reviews.html">My Reviews</a>
+        <a href="legal_awareness.html">Legal Awareness</a>
+        <a href="my_profile.html">My Profile</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>AI Legal Match Assistant</h1>
+      <p>Describe your issue to identify the specialization and match district lawyers.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="chat-box" id="chatBox">
+          <div class="msg bot">Hello! Describe your legal issue (for example, <em>"Land boundary dispute in Trichy"</em>).</div>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input type="text" id="chatInput" placeholder="Describe your legal issue..." required />
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:12px;">Recommended Lawyers</h2>
+        <div id="matchResults" style="display:flex;flex-direction:column;gap:12px;">
+          <p style="color:#64748b;">Send a message to view matched advocates.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">LawConnect Frontend &copy; 2026</footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    const chatBox = document.getElementById("chatBox");
+    const matchResults = document.getElementById("matchResults");
+
+    function addMsg(html, type) {
+      const div = document.createElement("div");
+      div.className = `msg ${type}`;
+      div.innerHTML = html;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      addMsg(text, "user");
+      input.value = "";
+
+      const res = await API.analyzeIssue(text);
+      addMsg(res.advice, "bot");
+
+      matchResults.innerHTML = res.matches.length
+        ? res.matches.map((l) => `
+            <div style="border:1px solid #e2e8f0;padding:12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div>
+                <strong>${l.name}</strong><br />
+                <span style="font-size:0.85rem;color:#64748b;">${l.specialization} &bull; ${l.district} &bull; &#8377;${l.fee}</span>
+              </div>
+              <a href="lawyer_profile.html?id=${l.id}" class="btn btn-primary">Book</a>
+            </div>
+          `).join("")
+        : `<p style="color:#64748b;">No exact matches in that district. Try <a href="search_lawyers.html">Search Lawyers</a>.</p>`;
+    });
+  </script>
+</body>
+</html>

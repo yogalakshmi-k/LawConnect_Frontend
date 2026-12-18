@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lawyer Profile | LawConnect</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">Law<span>Connect</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">Menu</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="user_dashboard.html">Dashboard</a>
+        <a href="search_lawyers.html">Search Lawyers</a>
+        <a href="ai_legal_assistant.html">AI Assistant</a>
+        <a href="my_bookings.html">My Bookings</a>
+        <a href="my_reviews.html">My Reviews</a>
+        <a href="legal_awareness.html">Legal Awareness</a>
+        <a href="my_profile.html">My Profile</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <p style="margin-bottom:14px;"><a href="search_lawyers.html" style="color:var(--primary);text-decoration:none;">&larr; Back to Search Lawyers</a></p>
+    <div class="grid-2">
+      <div class="card" id="profileCard">Loading profile...</div>
+      <div class="card">
+        <h2 style="margin-bottom:14px;">Book Consultation</h2>
+        <form id="bookForm">
+          <div class="form-group">
+            <label>Preferred Date</label>
+            <input type="date" id="bookDate" required />
+          </div>
+          <div class="form-group">
+            <label>Consultation Mode</label>
+            <select id="bookMode">
+              <option value="Video Call">Video Call</option>
+              <option value="Phone Call">Phone Call</option>
+              <option value="In-Person">In-Person (Chamber)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Brief Case Details</label>
+            <textarea id="bookNotes" rows="4" required placeholder="Summarize your legal issue..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Confirm Booking</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">LawConnect Frontend &copy; 2026</footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    const lawyerId = new URLSearchParams(window.location.search).get("id") || 1;
+    let currentLawyer = null;
+
+    (async () => {
+      currentLawyer = await API.getLawyerById(lawyerId);
+      document.getElementById("profileCard").innerHTML = `
+        <div class="lawyer-head" style="margin-bottom:16px;">
+          <img class="avatar avatar-lg" src="${currentLawyer.image}" alt="${currentLawyer.name}" onerror="this.onerror=null;this.src=avatarFallback('${currentLawyer.name.replace(/'/g, "")}');" />
+          <div>
+            <h2>${currentLawyer.name}</h2>
+            <span class="badge badge-blue">${currentLawyer.specialization}</span>
+            <p style="margin-top:6px;color:#64748b;">${currentLawyer.court} &bull; ${currentLawyer.district}</p>
+          </div>
+        </div>
+        <p style="margin-bottom:16px;">${currentLawyer.bio}</p>
+        <div class="grid-2" style="gap:10px;background:#f8fafc;padding:14px;border-radius:10px;">
+          <div><strong>Experience:</strong> ${currentLawyer.experience} years</div>
+          <div><strong>Rating:</strong> &#9733; ${currentLawyer.rating}</div>
+          <div><strong>Languages:</strong> ${currentLawyer.languages}</div>
+          <div><strong>Fee:</strong> &#8377;${currentLawyer.fee}</div>
+        </div>
+      `;
+    })();
+
+    document.getElementById("bookForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await API.createBooking({
+        lawyerId: currentLawyer.id,
+        lawyerName: currentLawyer.name,
+        specialization: currentLawyer.specialization,
+        district: currentLawyer.district,
+        fee: currentLawyer.fee,
+        date: document.getElementById("bookDate").value,
+        mode: document.getElementById("bookMode").value,
+        notes: document.getElementById("bookNotes").value
+      });
+      e.target.reset();
+      showToast("Booking saved! Check My Bookings.");
+    });
+  </script>
+</body>
+</html>

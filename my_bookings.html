@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings | LawConnect</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">Law<span>Connect</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">Menu</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="user_dashboard.html">Dashboard</a>
+        <a href="search_lawyers.html">Search Lawyers</a>
+        <a href="ai_legal_assistant.html">AI Assistant</a>
+        <a href="my_bookings.html">My Bookings</a>
+        <a href="my_reviews.html">My Reviews</a>
+        <a href="legal_awareness.html">Legal Awareness</a>
+        <a href="my_profile.html">My Profile</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>My Bookings</h1>
+      <p>Track upcoming, completed, and cancelled consultations.</p>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Lawyer</th>
+            <th>Specialization</th>
+            <th>District</th>
+            <th>Date</th>
+            <th>Mode</th>
+            <th>Fee</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="bookingsBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer class="footer">LawConnect Frontend &copy; 2026</footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    async function renderBookings() {
+      const bookings = await API.getBookings();
+      document.getElementById("bookingsBody").innerHTML = bookings.map((b) => `
+        <tr>
+          <td><strong>${b.lawyerName}</strong></td>
+          <td>${b.specialization}</td>
+          <td>${b.district}</td>
+          <td>${b.date}</td>
+          <td>${b.mode}</td>
+          <td>&#8377;${b.fee}</td>
+          <td><span class="badge ${b.status === "Confirmed" ? "badge-green" : b.status === "Cancelled" ? "badge-red" : "badge-blue"}">${b.status}</span></td>
+          <td>${b.status === "Confirmed" ? `<button class="btn btn-danger" onclick="cancel(${b.id})">Cancel</button>` : "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function cancel(id) {
+      await API.cancelBooking(id);
+      showToast("Booking cancelled.");
+      renderBookings();
+    }
+
+    renderBookings();
+  </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search Lawyers | LawConnect</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">Law<span>Connect</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">Menu</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="user_dashboard.html">Dashboard</a>
+        <a href="search_lawyers.html">Search Lawyers</a>
+        <a href="ai_legal_assistant.html">AI Assistant</a>
+        <a href="my_bookings.html">My Bookings</a>
+        <a href="my_reviews.html">My Reviews</a>
+        <a href="legal_awareness.html">Legal Awareness</a>
+        <a href="my_profile.html">My Profile</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Search District-Wise Lawyers</h1>
+      <p>Filter verified advocates by district, specialization, court, or name.</p>
+    </div>
+
+    <div class="card filter-bar">
+      <input type="text" id="qInput" placeholder="Search name, court, keyword..." style="flex:2;min-width:220px;" />
+      <select id="districtSelect">
+        <option value="All">All Districts</option>
+        <option value="Tiruchirappalli">Tiruchirappalli</option>
+        <option value="Chennai">Chennai</option>
+        <option value="Coimbatore">Coimbatore</option>
+        <option value="Madurai">Madurai</option>
+      </select>
+      <select id="specSelect">
+        <option value="All">All Specializations</option>
+        <option value="Property & Real Estate">Property &amp; Real Estate</option>
+        <option value="Family Law">Family Law</option>
+        <option value="Criminal Law">Criminal Law</option>
+        <option value="Cyber Law">Cyber Law</option>
+        <option value="Civil Law">Civil Law</option>
+        <option value="Corporate Law">Corporate Law</option>
+      </select>
+      <button class="btn btn-primary" onclick="loadLawyers()">Search</button>
+    </div>
+
+    <div class="grid-3" id="lawyersGrid"></div>
+  </main>
+
+  <footer class="footer">LawConnect Frontend &copy; 2026</footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    const grid = document.getElementById("lawyersGrid");
+    const qInput = document.getElementById("qInput");
+    const districtSelect = document.getElementById("districtSelect");
+    const specSelect = document.getElementById("specSelect");
+
+    async function loadLawyers() {
+      const list = await API.getLawyers({
+        query: qInput.value.trim(),
+        district: districtSelect.value,
+        specialization: specSelect.value
+      });
+      grid.innerHTML = list.length
+        ? list.map((l) => `
+            <div class="card lawyer-card">
+              <div class="lawyer-head">
+                <img class="avatar" src="${l.image}" alt="${l.name}" onerror="this.onerror=null;this.src=avatarFallback('${l.name.replace(/'/g, "")}');" />
+                <div>
+                  <h3>${l.name}</h3>
+                  <span class="badge badge-amber">${l.specialization}</span>
+                </div>
+              </div>
+              <div class="meta-row">
+                <span><strong>${l.district}</strong></span>
+                <span>${l.experience} yrs</span>
+                <span>&#9733; ${l.rating}</span>
+                <span>&#8377;${l.fee}</span>
+              </div>
+              <p style="font-size:0.88rem;color:#475569;">${l.court}</p>
+              <div class="card-actions">
+                <a href="lawyer_profile.html?id=${l.id}" class="btn btn-primary" style="flex:1;text-align:center;">View Profile &amp; Book</a>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="card" style="grid-column:1/-1;text-align:center;">No lawyers matched your filters.</div>`;
+    }
+
+    qInput.addEventListener("input", loadLawyers);
+    districtSelect.addEventListener("change", loadLawyers);
+    specSelect.addEventListener("change", loadLawyers);
+    loadLawyers();
+  </script>
+</body>
+</html>

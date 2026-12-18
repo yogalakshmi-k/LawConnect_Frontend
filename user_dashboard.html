@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | LawConnect</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">Law<span>Connect</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">Menu</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="user_dashboard.html">Dashboard</a>
+        <a href="search_lawyers.html">Search Lawyers</a>
+        <a href="ai_legal_assistant.html">AI Assistant</a>
+        <a href="my_bookings.html">My Bookings</a>
+        <a href="my_reviews.html">My Reviews</a>
+        <a href="legal_awareness.html">Legal Awareness</a>
+        <a href="my_profile.html">My Profile</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1 id="welcomeHeading">Welcome back</h1>
+      <p>Track consultations, search district advocates, and launch AI issue matching.</p>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:24px;">
+      <div class="card stat-card"><h3>Confirmed Bookings</h3><div class="value" id="statBookings">0</div></div>
+      <div class="card stat-card"><h3>Verified Lawyers</h3><div class="value" id="statLawyers">0</div></div>
+      <div class="card stat-card"><h3>Submitted Reviews</h3><div class="value" id="statReviews">0</div></div>
+      <div class="card stat-card"><h3>District</h3><div class="value" style="font-size:1.25rem;margin-top:6px;" id="statDistrict">-</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="margin-bottom:12px;">Quick Actions</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a href="search_lawyers.html" class="btn btn-primary">Search Lawyers</a>
+          <a href="ai_legal_assistant.html" class="btn btn-accent">AI Assistant</a>
+          <a href="my_bookings.html" class="btn btn-outline">My Bookings</a>
+          <a href="my_profile.html" class="btn btn-outline">Edit Profile</a>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:12px;">Recent Consultation</h2>
+        <div id="recentBooking">Loading...</div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">LawConnect Frontend &copy; 2026</footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    (async () => {
+      const [profile, lawyers, bookings, reviews] = await Promise.all([
+        API.getProfile(),
+        API.getLawyers(),
+        API.getBookings(),
+        API.getReviews()
+      ]);
+      document.getElementById("welcomeHeading").textContent = `Welcome back, ${profile.fullName}`;
+      document.getElementById("statBookings").textContent = bookings.filter((b) => b.status === "Confirmed").length;
+      document.getElementById("statLawyers").textContent = lawyers.length;
+      document.getElementById("statReviews").textContent = reviews.length;
+      document.getElementById("statDistrict").textContent = profile.district;
+
+      const recent = bookings[0];
+      document.getElementById("recentBooking").innerHTML = recent
+        ? `<p><strong>${recent.lawyerName}</strong> (${recent.specialization})</p>
+           <p style="color:#64748b;margin:6px 0;">${recent.date} &bull; ${recent.mode} &bull; ${recent.district}</p>
+           <span class="badge ${recent.status === "Confirmed" ? "badge-green" : recent.status === "Cancelled" ? "badge-red" : "badge-blue"}">${recent.status}</span>`
+        : `<p style="color:#64748b;">No consultations booked yet.</p>`;
+    })();
+  </script>
+</body>
+</html>

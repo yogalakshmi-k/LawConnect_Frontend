@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legal Awareness | LawConnect</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">Law<span>Connect</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">Menu</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="user_dashboard.html">Dashboard</a>
+        <a href="search_lawyers.html">Search Lawyers</a>
+        <a href="ai_legal_assistant.html">AI Assistant</a>
+        <a href="my_bookings.html">My Bookings</a>
+        <a href="my_reviews.html">My Reviews</a>
+        <a href="legal_awareness.html">Legal Awareness</a>
+        <a href="my_profile.html">My Profile</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Legal Awareness Hub</h1>
+      <p>Plain-language checklists and procedures before consulting an advocate.</p>
+    </div>
+    <div class="grid-2" id="articlesGrid"></div>
+  </main>
+
+  <footer class="footer">LawConnect Frontend &copy; 2026</footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    (async () => {
+      const articles = await API.getArticles();
+      document.getElementById("articlesGrid").innerHTML = articles.map((a) => `
+        <div class="card">
+          <span class="badge badge-blue" style="margin-bottom:10px;">${a.category}</span>
+          <h3 style="margin-bottom:8px;">${a.title}</h3>
+          <p style="color:#475569;">${a.summary}</p>
+        </div>
+      `).join("");
+    })();
+  </script>
+</body>
+</html>
